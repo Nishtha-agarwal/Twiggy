@@ -384,7 +384,7 @@ export function App() {
               <span style={{ textTransform: 'capitalize' }}>{user.diet}</span>
               {user.allergens.length > 0 && (
                 <span className="badge badge-danger" style={{ padding: '1px 6px', fontSize: '0.68rem' }}>
-                  No {user.allergens.length}
+                  No {user.allergens.join(', ').replace(/_/g, ' ')}
                 </span>
               )}
             </button>
