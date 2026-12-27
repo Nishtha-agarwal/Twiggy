@@ -1,4 +1,5 @@
-import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
@@ -52,7 +53,7 @@ export function createApp() {
   return app;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
 if (isMain) {
   const stats = seedDatabase(false);
@@ -78,3 +79,4 @@ if (isMain) {
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 }
+
