@@ -904,10 +904,14 @@ export async function runGenieTurn(params: {
       if (budget) reasonParts.push(`budget: ₹${budget}`);
 
       const altList = alts.map((a) => `• **${a.name}** at ${a.restaurant_name} — ₹${a.price} (ETA ~${a.eta_minutes}m)`).join('\n');
-      return `I can't order **${dishQuery || cuisine || 'that item'}** because it conflicts with your safety rules (${reasonParts.join(' · ') || 'unavailable'})${
-        blockedCount > 0 ? ` — ${blockedCount} matching dish(es) were blocked` : ''
-      }.\n\nHere are safe alternatives in ${user.city}:\n${altList || 'No matching safe dishes right now.'}\n\nLet me know which one you'd like to add!`;
-    }
+      const asked = dishQuery || cuisine || 'that item';
+      const why =
+        blockedCount > 0 || hasDirectAllergenAsk
+          ? `I can't order **${asked}** because it conflicts with your safety rules (${reasonParts.join(' · ')})${
+              blockedCount > 0 ? ` — ${blockedCount} matching dish(es) were blocked` : ''
+            }.`
+          : `I couldn't find **${asked}** that's open and fits your filters in ${user.city}.`;
+      return `${why}\n\nHere are safe alternatives in ${user.city}:\n${altList || 'No matching safe dishes right now.'}\n\nLet me know which one you'd like to add!`;
 
     // Pick best dish that keeps total within explicit budget if provided
     let pick = safeMatches[0];
@@ -957,7 +961,17 @@ export async function runGenieTurn(params: {
       budget && preview.cart.total > budget
         ? `\n*Note:* Subtotal is ₹${preview.cart.subtotal} (with ₹${preview.cart.delivery_fee} delivery + ₹${preview.cart.tax} GST = ₹${preview.cart.total}).`
         : '';
-
+    
+        // Never pass off a different dish as the one that was asked for
+    const genericAsk = ['dessert', 'sweet', 'chaat', 'bowl', 'curry', 'salad'];
+    const substituted =
+      Boolean(dishQuery) &&
+      !genericAsk.includes(dishQuery!) &&
+      !dishQuery!.split(' ').every((t) => pick.name.toLowerCase().includes(t));
+    const substituteNote = substituted
+      ? `I couldn't find **${dishQuery}** that's open and fits your filters in ${user.city}, so I picked a substitute. Say no if you'd rather not have it.\n\n`
+      : '';
+    
     const confirmLine = preview.requires_high_value_confirmation
       ? `\n\n${preview.high_value_warning}`
       : `\n\nReady to place this order? Reply **"yes"** to confirm (Confirmation ID: \`${preview.confirmation_id}\`).`;
