@@ -122,6 +122,7 @@ export function GenieChat({
         <div className="chat-title-group">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <h1>Genie</h1>
+            <h2>What would you like to eat?</h2>
             <span className="badge badge-safe" style={{ fontSize: '0.68rem' }}>
               <ShieldCheck size={11} /> MCP Live
             </span>
