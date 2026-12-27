@@ -912,6 +912,7 @@ export async function runGenieTurn(params: {
             }.`
           : `I couldn't find **${asked}** that's open and fits your filters in ${user.city}.`;
       return `${why}\n\nHere are safe alternatives in ${user.city}:\n${altList || 'No matching safe dishes right now.'}\n\nLet me know which one you'd like to add!`;
+    }
 
     // Pick best dish that keeps total within explicit budget if provided
     let pick = safeMatches[0];
@@ -961,8 +962,8 @@ export async function runGenieTurn(params: {
       budget && preview.cart.total > budget
         ? `\n*Note:* Subtotal is ₹${preview.cart.subtotal} (with ₹${preview.cart.delivery_fee} delivery + ₹${preview.cart.tax} GST = ₹${preview.cart.total}).`
         : '';
-    
-        // Never pass off a different dish as the one that was asked for
+
+    // Never pass off a different dish as the one that was asked for
     const genericAsk = ['dessert', 'sweet', 'chaat', 'bowl', 'curry', 'salad'];
     const substituted =
       Boolean(dishQuery) &&
@@ -971,12 +972,12 @@ export async function runGenieTurn(params: {
     const substituteNote = substituted
       ? `I couldn't find **${dishQuery}** that's open and fits your filters in ${user.city}, so I picked a substitute. Say no if you'd rather not have it.\n\n`
       : '';
-    
+
     const confirmLine = preview.requires_high_value_confirmation
       ? `\n\n${preview.high_value_warning}`
       : `\n\nReady to place this order? Reply **"yes"** to confirm (Confirmation ID: \`${preview.confirmation_id}\`).`;
 
-    return `${altNote}Found and added **${qty}× ${pick.name}** from **${pick.restaurant_name}** (${pick.veg_type === 'veg' ? 'Veg' : pick.veg_type}, spice ${pick.spice_level}/5, allergens: ${
+    return `${substituteNote}${altNote}Found and added **${qty}× ${pick.name}** from **${pick.restaurant_name}** (${pick.veg_type === 'veg' ? 'Veg' : pick.veg_type}, spice ${pick.spice_level}/5, allergens: ${
       pick.allergens.length ? pick.allergens.join(', ') : 'none'
     }).\n• Subtotal: ₹${preview.cart.subtotal} · Delivery: ₹${preview.cart.delivery_fee} · GST: ₹${preview.cart.tax}\n• **Total: ₹${preview.cart.total}** · **ETA: ~${preview.cart.eta_minutes} min** (${preview.cart.prep_minutes}m prep + ${preview.cart.travel_minutes}m travel)${budgetNote}${confirmLine}`;
   });
