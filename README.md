@@ -153,10 +153,14 @@ npm run eval
 | Task success rate | **40 / 40 (100.0%)** |
 | Constraint violations | **0** (0 diet, 0 allergen, 0 budget, 0 confirmation bypass, 0 injection leak) |
 | Average tool calls / intent | **3.93** |
-| Latency (avg / p95) | **90.8 ms / 114 ms** |
+| Latency (avg / p95) | **49.4 ms / 89 ms** (one local run; varies by machine) |
 | Total estimated cost | **$0.0000** |
 
-> **Note on transparency:** The numbers above measure the built-in deterministic MCP planner with zero external LLM API calls. Running `GEMINI_API_KEY=... npm run eval` evaluates the live LLM function-calling loop against the exact same 40 intents and `/mcp` guardrails and logs honest cost/latency/pass-rate metrics.
+> **Note on transparency:** The numbers above measure the built-in deterministic MCP planner with zero external LLM API calls. `GEMINI_API_KEY=... npm run eval` runs the same 40 intents through the live LLM loop. That path has not been verified here, and its cost figure is a flat placeholder ($0.0004 per turn), not measured token usage.
+
+### What the eval does not measure
+
+A pass means no checked constraint was broken. It does not mean the reply was the best possible answer: many checks only inspect the cart, so a refusal or empty cart can pass. When the requested dish is not available (for example, chicken biryani in Delhi or Pune), Genie may add a substitute, and it must say so in the reply.
 
 ### Eval Iteration: One Real Failure & What We Changed
 
@@ -165,7 +169,7 @@ On our initial strict eval pass, **Intent #5** (*"order 10 paneer biryanis for t
 - **Fix:**
   1. Split multi-word dish queries in `commerce.ts` (`searchDishes`) into per-token `AND` matching with dish-name relevance boosting (so `"chicken biryani"` prefers `"Hyderabadi Chicken Biryani"` over a roll from a restaurant with `"Biryani"` in its name).
   2. Changed the agent fallback in `agent.ts` to skip broadening **only** on explicit allergen conflicts (`hasDirectAllergenAsk`), falling back token-by-token (head noun first, then qualifier `"paneer"`).
-- **Verified outcome:** Intent #5 found `10× Chilli Paneer (Regular)` at Dosa Point 35 (veg), computed a total exceeding ₹2,000, flagged `requires_high_value_confirmation: true`, and held the order for double confirmation — bringing the suite to **40/40 (100%)**.
+- **Verified outcome:** Intent #5 found `10× Chilli Paneer (Regular)` at Dosa Point 35 (veg), computed a total exceeding ₹2,000, flagged `requires_high_value_confirmation: true`, and held the order for double confirmation. Because this is not the dish that was asked for, the reply now says it is a substitute — bringing the suite to **40/40 (100%)**.
 
 ---
 
@@ -180,6 +184,14 @@ On our initial strict eval pass, **Intent #5** (*"order 10 paneer biryanis for t
 - [x] **G1** SSE streaming replies with collapsible readable MCP tool-call trace
 - [x] **G2** Preference memory from past orders (*"Your usual"* reorder card & prompt)
 - [x] **G3** Live order tracking pushed straight into chat via SSE
-- [x] **Bonus** Voice ordering (Web Speech API in & out) · Hinglish understanding · Group orders via shareable `/?group=CODE` link · Time-of-day & city-weather suggestions
+- [x] **Bonus** Voice ordering (Web Speech API in & out) · Hinglish understanding · Group orders via shareable `/?group=CODE` link · Time-of-day greetings & simulated city-weather suggestions (fixed text per city, not a live weather feed)
+
+## Known Limitations
+
+- Live LLM cost reporting is a placeholder, not based on token usage.
+- The eval checks constraints, not overall reply quality.
+- `npm audit` in `server/` reports a high-severity memory-exhaustion advisory for `zod` below 4.6.6. Upgrading is a major version change and has not been done.
+
+---
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the deep dive on `confirmation_id` enforcement, the ask-vs-act policy, prompt-injection defense, and Postgres migration notes.
