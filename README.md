@@ -186,6 +186,8 @@ On our initial strict eval pass, **Intent #5** (*"order 10 paneer biryanis for t
 - [x] **G3** Live order tracking pushed straight into chat via SSE
 - [x] **Bonus** Voice ordering (Web Speech API in & out) · Hinglish understanding · Group orders via shareable `/?group=CODE` link · Time-of-day greetings & simulated city-weather suggestions (fixed text per city, not a live weather feed)
 
+Deploy Link: https://twiggy-1-6a2o.onrender.com
+
 ## Known Limitations
 
 - Live LLM cost reporting is a placeholder, not based on token usage.
